@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarPrice Predictor</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(circle at 20% 80%, rgba(220, 20, 60, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.05) 0%, transparent 50%),
+                linear-gradient(45deg, #1a1a1a 0%, #0a0a0a 100%);
+        }
+
+        nav {
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 0;
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        nav .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #dc143c, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        nav a {
+            color: #ffffff;
+            text-decoration: none;
+            margin-left: 30px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover {
+            color: #dc143c;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 120px 20px 40px;
+            background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(20,20,20,0.9) 100%);
+            border-bottom: 1px solid #333;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #dc143c, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #cccccc;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .form-section:hover {
+            border-color: #dc143c;
+            box-shadow: 0 0 30px rgba(220, 20, 60, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #dc143c;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #ffffff;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #dc143c;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 2px rgba(220, 20, 60, 0.2);
+        }
+
+        select:focus + i, input:focus + i {
+            color: #dc143c;
+        }
+
+        select option {
+            background: #1a1a1a;
+            color: #ffffff;
+        }
+
+        .predict-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, #dc143c, #ff6b6b);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 30px;
+            box-shadow: 0 4px 15px rgba(220, 20, 60, 0.3);
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 20, 60, 0.4);
+        }
+
+        .predict-btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            text-align: center;
+            margin-top: 40px;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(220, 20, 60, 0.1) 0%, rgba(255, 107, 107, 0.1) 100%);
+            border: 1px solid rgba(220, 20, 60, 0.3);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .result h3 {
+            font-size: 1.8rem;
+            color: #dc143c;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .price-display {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(220, 20, 60, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .price-label {
+            color: #cccccc;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .form-section {
+                padding: 20px;
+            }
+
+            .price-display {
+                font-size: 2.5rem;
+            }
+
+            .navbar-container {
+                padding: 0 15px;
+            }
+
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+
+            .navbar-right {
+                gap: 15px;
+            }
+
+            .welcome-text {
+                font-size: 0.9rem;
+            }
+
+            .logout-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #dc143c;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    
+
+<nav>
+    <div class="container">
+        <div class="logo">CarPrice Predictor</div>
+        <div>
+            {% if username %}
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('predict') }}">Start Prediction</a>
+            <a href="{{ url_for('history') }}">History</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+            <a href="{{ url_for('login') }}">Sign In</a>
+            <a href="{{ url_for('register') }}">Sign Up</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+    
+
+
+<div class="hero">
+    <h1>CarPrice Predictor</h1>
+    <p>Advanced AI-powered valuation for your used vehicle. Get accurate market estimates in seconds.</p>
+</div>
+
+<div class="container">
+    <form id="predictForm" method="POST">
+        <div class="form-grid">
+            <!-- Vehicle Details -->
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="fas fa-car"></i>
+                    Vehicle Details
+                </div>
+
+                <div class="form-group">
+                    <label>Brand</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-tag"></i>
+                        <select name="Brand" id="brandSelect" required>
+                            <option value="">Select Brand</option>
+                            <option value="audi">Audi</option>
+                            <option value="bmw">BMW</option>
+                            <option value="byd">BYD</option>
+                            <option value="chevrolet">Chevrolet</option>
+                            <option value="datsun">Datsun</option>
+                            <option value="fiat">Fiat</option>
+                            <option value="ford">Ford</option>
+                            <option value="honda">Honda</option>
+                            <option value="hyundai">Hyundai</option>
+                            <option value="isuzu">Isuzu</option>
+                            <option value="jaguar">Jaguar</option>
+                            <option value="jeep">Jeep</option>
+                            <option value="kia">Kia</option>
+                            <option value="mahindra">Mahindra</option>
+                            <option value="maruti">Maruti</option>
+                            <option value="mercedes benz">Mercedes Benz</option>
+                            <option value="mg">MG</option>
+                            <option value="mitsubishi">Mitsubishi</option>
+                            <option value="nissan">Nissan</option>
+                            <option value="opel">Opel</option>
+                            <option value="renault">Renault</option>
+                            <option value="skoda">Skoda</option>
+                            <option value="ssangyong">Ssangyong</option>
+                            <option value="tata">Tata</option>
+                            <option value="tesla">Tesla</option>
+                            <option value="toyota">Toyota</option>
+                            <option value="volkswagen">Volkswagen</option>
+                            <option value="volvo">Volvo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Model</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-car-side"></i>
+                        <select name="Model" id="modelSelect" required>
+                            <option value="">Select Model</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Year</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-calendar-alt"></i>
+                        <input type="number" id="yearInput" name="Year" min="1995" required placeholder="e.g., 2020">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>KM Driven</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-road"></i>
+                        <input type="number" id="kmInput" name="KM_Driven" min="0" max="1000000" required placeholder="e.g., 50000">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Specs -->
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="fas fa-cogs"></i>
+                    Technical Specs
+                </div>
+
+                <div class="form-group">
+                    <label>Condition</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-star"></i>
+                        <select name="Condition">
+                            <option value="3">Excellent</option>
+                            <option value="2">Good</option>
+                            <option value="1">Fair</option>
+                            <option value="0">Poor</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Fuel Type</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-gas-pump"></i>
+                        <select name="Fuel_Type" id="fuelTypeSelect">
+                            <option value="0">Petrol</option>
+                            <option value="1">Diesel</option>
+                            <option value="2">Electric</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Mileage (km/l)</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <input type="number" step="0.1" name="Mileage_kmpl" id="mileageInput" min="3" max="50" placeholder="e.g., 18.5">
+                    </div>
+                </div>
+
+
+                <div class="form-group">
+                    <label>Engine CC</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-cog"></i>
+                        <input type="number" name="Engine_CC" id="engineInput" min="50" max="3000" placeholder="e.g., 1500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ownership & History -->
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="fas fa-history"></i>
+                    Ownership & History
+                </div>
+
+                <div class="form-group">
+                    <label>Owner History</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <select name="Owner_History">
+                            <option value="2">First Owner</option>
+                            <option value="1">Second Owner</option>
+                            <option value="3">Third Owner</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Accident History</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <select name="Accident_History">
+                            <option value="0">No Accident</option>
+                            <option value="1">Minor Accident</option>
+                            <option value="2">Major Accident</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Transmission</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-cog"></i>
+                        <select name="Transmission">
+                            <option value="0">Manual</option>
+                            <option value="1">Automatic</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>EV Range (km)</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-battery-half"></i>
+                        <input type="number" name="EV_Range_km" id="evRangeInput" value="0" min="0" max="1000" placeholder="0 for non-electric">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="predict-btn">
+            <i class="fas fa-calculator"></i> Calculate Price
+        </button>
+    </form>
+
+
+    <div id="result" class="result" style="display:none;">
+        <h3><i class="fas fa-chart-line"></i> Estimated Market Value</h3>
+        <div class="price-display" id="priceText"></div>
+        <div class="price-label">Based on current market data</div>
+    </div>
+
+</div>
+<script>
+// Model data for each brand
+const modelsByBrand = {
+    'audi': ['audi a3', 'audi a4', 'audi a6', 'audi q3', 'audi q5', 'audi q7'],
+    'bmw': ['bmw 3 series', 'bmw 5 series', 'bmw 7 series', 'bmw x1', 'bmw x3', 'bmw x5'],
+    'byd': ['byd e6', 'byd f3', 'byd g3', 'byd l3', 'byd m6', 'byd s6'],
+    'chevrolet': ['chevrolet aveo', 'chevrolet beat', 'chevrolet captiva', 'chevrolet cruze', 'chevrolet enjoy', 'chevrolet optra', 'chevrolet sail', 'chevrolet spark', 'chevrolet tavera', 'chevrolet trailblazer'],
+    'datsun': ['datsun go', 'datsun go plus', 'datsun redi go'],
+    'fiat': ['fiat avventura', 'fiat grande punto', 'fiat linea', 'fiat punto'],
+    'ford': ['ford ecosport', 'ford endeavour', 'ford fiesta', 'ford figo', 'ford freestyle', 'ford ikon'],
+    'honda': ['honda accord', 'honda amaze', 'honda br-v', 'honda brio', 'honda city', 'honda civic', 'honda cr-v', 'honda jazz', 'honda mobilio', 'honda wr-v'],
+    'hyundai': ['hyundai accent', 'hyundai aura', 'hyundai creta', 'hyundai elite i20', 'hyundai eon', 'hyundai getz', 'hyundai grand i10', 'hyundai i10', 'hyundai i20', 'hyundai santro', 'hyundai verna', 'hyundai xcent'],
+    'isuzu': ['isuzu d-max', 'isuzu mu-x'],
+    'jaguar': ['jaguar f-pace', 'jaguar f-type', 'jaguar xe', 'jaguar xf', 'jaguar xj'],
+    'jeep': ['jeep compass', 'jeep grand cherokee', 'jeep wrangler'],
+    'kia': ['kia seltos', 'kia sonet'],
+    'mahindra': ['mahindra bolero', 'mahindra e2o', 'mahindra kuv100', 'mahindra marazzo', 'mahindra maxximo', 'mahindra nuvosport', 'mahindra Quanto', 'mahindra scorpio', 'mahindra tuv300', 'mahindra verito', 'mahindra xuv300', 'mahindra xuv500'],
+    'maruti': ['maruti 800', 'maruti a star', 'maruti alto', 'maruti alto 800', 'maruti alto k10', 'maruti baleno', 'maruti celerio', 'maruti ciaz', 'maruti dzire', 'maruti eeco', 'maruti ertiga', 'maruti esteem', 'maruti ignis', 'maruti omni', 'maruti ritz', 'maruti s cross', 'maruti s-presso', 'maruti swift', 'maruti swift dzire', 'maruti sx4', 'maruti vitara brezza', 'maruti wagon r', 'maruti zen'],
+    'mercedes benz': ['mercedes benz a class', 'mercedes benz b class', 'mercedes benz c class', 'mercedes benz e class', 'mercedes benz gla', 'mercedes benz glc', 'mercedes benz m class', 'mercedes benz s class'],
+    'mg': ['mg hector'],
+    'mitsubishi': ['mitsubishi lancer', 'mitsubishi montero', 'mitsubishi outlander', 'mitsubishi pajero'],
+    'nissan': ['nissan evalia', 'nissan kicks', 'nissan micra', 'nissan sunny', 'nissan terrano'],
+    'opel': ['opel astra', 'opel corsa'],
+    'renault': ['renault duster', 'renault fluence', 'renault koleos', 'renault kwid', 'renault lodgy', 'renault pulse', 'renault scala'],
+    'skoda': ['skoda fabia', 'skoda kodiaq', 'skoda laura', 'skoda octavia', 'skoda rapid', 'skoda superb', 'skoda yeti'],
+    'ssangyong': ['ssangyong rexton', 'ssangyong rexton'],
+    'tata': ['tata aria', 'tata bolt', 'tata harrier', 'tata hexa', 'tata indica', 'tata indica ev2', 'tata indica vista', 'tata manza', 'tata nano', 'tata nexon', 'tata safari', 'tata sumo', 'tata tiago', 'tata tigor', 'tata venture', 'tata zest'],
+    'tesla': ['tesla model 3', 'tesla model s', 'tesla model x'],
+    'toyota': ['toyota camry', 'toyota corolla', 'toyota corolla altis', 'toyota etios', 'toyota etios cross', 'toyota etios liva', 'toyota fortuner', 'toyota glanza', 'toyota innova', 'toyota innova crysta', 'toyota land cruiser', 'toyota prius', 'toyota yaris'],
+    'volkswagen': ['volkswagen ameo', 'volkswagen beetle', 'volkswagen jetta', 'volkswagen passat', 'volkswagen polo', 'volkswagen vento'],
+    'volvo': ['volvo s60', 'volvo s80', 'volvo v40', 'volvo xc60', 'volvo xc90']
+};
+
+// Function to update models based on selected brand
+function updateModels() {
+    const brandSelect = document.getElementById('brandSelect');
+    const modelSelect = document.getElementById('modelSelect');
+    const selectedBrand = brandSelect.value.toLowerCase();
+    
+    // Clear current options
+    modelSelect.innerHTML = '<option value="">Select Model</option>';
+    
+    // Add new options if brand is selected
+    if (selectedBrand && modelsByBrand[selectedBrand]) {
+        modelsByBrand[selectedBrand].forEach(model => {
+            const option = document.createElement('option');
+            option.value = model;
+            option.textContent = model.charAt(0).toUpperCase() + model.slice(1);
+            modelSelect.appendChild(option);
+        });
+    }
+}
+
+// Function to handle fuel type changes
+function handleFuelTypeChange() {
+    const fuelType = document.getElementById('fuelTypeSelect').value;
+    const mileageInput = document.getElementById('mileageInput');
+    const engineInput = document.getElementById('engineInput');
+    const evRangeInput = document.getElementById('evRangeInput');
+    
+    if (fuelType === '2') { // Electric
+        mileageInput.disabled = true;
+        mileageInput.value = '';
+        mileageInput.required = false;
+        engineInput.disabled = true;
+        engineInput.value = '';
+        engineInput.required = false;
+        evRangeInput.disabled = false;
+        evRangeInput.required = true;
+    } else { // Petrol or Diesel
+        mileageInput.disabled = false;
+        mileageInput.required = true;
+        engineInput.disabled = false;
+        engineInput.required = true;
+        evRangeInput.disabled = true;
+        evRangeInput.value = '0';
+        evRangeInput.required = false;
+    }
+}
+
+// Event listeners
+document.getElementById('brandSelect').addEventListener('change', updateModels);
+document.getElementById('fuelTypeSelect').addEventListener('change', handleFuelTypeChange);
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    handleFuelTypeChange(); // Set initial state
+    // Set dynamic max year to current year to prevent future years
+    const yearInput = document.getElementById('yearInput');
+    if (yearInput) {
+        const currentYear = new Date().getFullYear();
+        yearInput.max = currentYear;
+    }
+});
+
+document.getElementById("predictForm").addEventListener("submit", function(e) {
+    e.preventDefault(); // stop page refresh
+
+    // Client-side validation to prevent impossible inputs
+    function validateForm() {
+        const brand = document.getElementById('brandSelect').value;
+        const model = document.getElementById('modelSelect').value;
+        const year = Number(document.getElementById('yearInput').value);
+        const km = Number(document.getElementById('kmInput').value);
+        const fuelType = document.getElementById('fuelTypeSelect').value;
+        const mileage = document.getElementById('mileageInput').value;
+        const engine = document.getElementById('engineInput').value;
+        const evRange = Number(document.getElementById('evRangeInput').value || 0);
+
+        const currentYear = new Date().getFullYear();
+
+        if (!brand) {
+            alert('Please select a Brand.');
+            document.getElementById('brandSelect').focus();
+            return false;
+        }
+        if (!model) {
+            alert('Please select a Model.');
+            document.getElementById('modelSelect').focus();
+            return false;
+        }
+        if (!year || year < 1995 || year > currentYear) {
+            alert('Please enter a valid Year between 1995 and ' + currentYear + '.');
+            document.getElementById('yearInput').focus();
+            return false;
+        }
+        if (!Number.isFinite(km) || km < 0 || km > 1000000) {
+            alert('Please enter a realistic KM Driven (0 - 1,000,000).');
+            document.getElementById('kmInput').focus();
+            return false;
+        }
+
+        if (fuelType === '2') { // electric
+            if (evRange <= 0 || evRange > 1000) {
+                alert('Please enter a valid EV Range (1 - 1000 km) for electric vehicles.');
+                document.getElementById('evRangeInput').focus();
+                return false;
+            }
+        } else { // petrol/diesel
+            const mileageNum = parseFloat(mileage);
+            const engineNum = Number(engine);
+            if (!mileage || isNaN(mileageNum) || mileageNum < 3 || mileageNum > 50) {
+                alert('Please enter a realistic Mileage (3 - 50 km/l).');
+                document.getElementById('mileageInput').focus();
+                return false;
+            }
+            if (!engine || isNaN(engineNum) || engineNum < 50 || engineNum > 7000) {
+                alert('Please enter a valid Engine CC (50 - 7000).');
+                document.getElementById('engineInput').focus();
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    if (!validateForm()) return;
+
+    function formatNPR(amount) {
+        return "NPR " + Number(amount).toLocaleString("en-IN");
+    }
+
+    const formData = new FormData(this);
+
+    fetch("/predict", {
+        method: "POST",
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById("priceText").innerText = formatNPR(data.price);
+        document.getElementById("result").style.display = "block";
+    })
+    .catch(error => {
+        console.error("Error:", error);
+    });
+});
+</script>
+
+</body>
+</html>
