@@ -76,7 +76,6 @@ y_pred = model.predict(X_test)
 
 r2 = r2_score(y_test, y_pred)
 mae = mean_absolute_error(y_test, y_pred)
-KO
 print("MODEL PERFORMANCE")
 print("R² Score:", r2)
 print("Mean Absolute Error (NPR):", mae)
